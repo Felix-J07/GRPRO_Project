@@ -1,5 +1,7 @@
 package Help;
 
+import java.util.Random;
+
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
@@ -12,6 +14,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     protected int getting_hungry;
     protected boolean sleeping;
     protected int energy_use_per_day;
+    protected Random random;
 
     public Animal(int energy, int max_age, int max_steps_without_food) {
         this.energy = energy;
@@ -21,13 +24,14 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         this.age = 0;
         this.energy_use_per_day = energy/max_steps_without_food;
         this.getting_hungry = 3*energy_use_per_day;
+        this.random = new Random();
     }
 
     protected void animalAging(World world) {
         age++;
         energy -= energy_use_per_day;
         if (energy <= 0 || age >= max_age) {
-            world.delete(this);
+            death(world);
         }
     }
 
@@ -46,6 +50,10 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
 
     protected void moveToLocation(World world, Location empty_tile) {
         if (empty_tile != null) world.move(this, empty_tile);
+    }
+
+    protected void death(World world) {
+        world.delete(this);
     }
 
     @Override

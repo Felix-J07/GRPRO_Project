@@ -1,10 +1,9 @@
 package Help;
-import Help.Wolf;
+
 import java.util.*;
-import itumulator.world.World;
 import itumulator.world.Location;
 
-class WolfPack {
+class WolfPack implements Entity {
     Wolf wolf;
     protected int amount;
     protected ArrayList<Wolf> wolves;
@@ -22,7 +21,6 @@ class WolfPack {
             Wolf wolfie = new Wolf(energy, max_age, max_steps_without_food, this);
             wolves.add(wolfie);
         }
-
     }
 
     public List<Wolf> getWolfPack() {
@@ -33,5 +31,8 @@ class WolfPack {
         return wolves.get(0);
     }
 
-
+    @Override 
+    public boolean getNonBlockingStatus() {
+        return false;
+    }
 }

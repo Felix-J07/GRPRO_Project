@@ -15,7 +15,6 @@ public class Rabbit extends Animal {
     //final int getting_hungry = 5;
     private final int chance_of_reproduction = 20;
     private Burrow burrow;
-    private Random random;
     private Queue<Location> queue;
     private boolean movedDuringNight;
     private boolean sleeping;
@@ -24,7 +23,6 @@ public class Rabbit extends Animal {
 
     public Rabbit() {
         super(100, 5*itumulator.world.World.getTotalDayDuration(), itumulator.world.World.getTotalDayDuration());
-        this.random = new Random();
         this.movedDuringNight = false;
         this.queue = new LinkedList<>();
         this.sleeping = false;

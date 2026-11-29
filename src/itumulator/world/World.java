@@ -419,7 +419,39 @@ public class World {
      * @throws IllegalArgumentException if the specified location is out of bounds.
      */
     public Set<Location> getEmptySurroundingTiles(Location location) {
+        // Give a set of surrounding empty tiles
+        return getEmptySurroundingTiles(location, 1);
+        
+        /*
         Set<Location> surroundingTiles = getSurroundingTiles(location);
+        Iterator<Location> it = surroundingTiles.iterator();
+        while (it.hasNext()) {
+            Location tile = it.next();
+            if (!isTileEmpty(tile))
+                it.remove();
+        }
+        return surroundingTiles;
+        */
+    }
+
+
+    /**
+     * Retrieves a set of locations surrounding the specified location in a given radius that are 'empty'.
+     * A location is considered 'empty' based on the criteria defined in {@link #isTileEmpty(Location)} method,
+     * typically meaning it does not contain a blocking object. This method is useful for determining
+     * potential movement or placement options around a given location, particularly in scenarios where
+     * blocking objects restrict certain actions. It includes all adjacent tiles, both orthogonal and diagonal,
+     * within a given radius from the given location. Locations outside the bounds of the world
+     * are not included in the returned set.
+     * 
+     * @param location The central location from which to find empty surrounding tiles.
+     * @param radius   The radius within which to find surrounding tiles. Must be non-negative.
+     * @return A set of locations around the specified location that are empty, as per the definition in
+     *         {@link #isTileEmpty(Location)}.
+     * @throws IllegalArgumentException if the specified location is out of bounds.
+     */
+    public Set<Location> getEmptySurroundingTiles(Location location, int radius) {
+        Set<Location> surroundingTiles = getSurroundingTiles(location, radius);
         Iterator<Location> it = surroundingTiles.iterator();
         while (it.hasNext()) {
             Location tile = it.next();
