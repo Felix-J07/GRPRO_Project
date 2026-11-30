@@ -19,15 +19,25 @@ public class Wolf extends Animal{
     public void act(World world) {
         isNight = world.isNight();
         animalAging(world);
-        if(!world.isOnTile(this)) return; // tjekker om ulven døde efter animalAging
 
-        if(isAlpha()) {
-            huntRabbit(world);
-        } else {
-            moveTowardAlpha(world.getLocation(this), world);
+        if(!world.contains(this)) return; // tjekker om ulven døde efter animalAging
 
+        if(!world.isOnTile(this)) { //wolf er i hulen være i hulen
+            actInDen(world);
+            return;
         }
 
+        if(isAlpha() && pack.getDen() == null) { // ingen hule er lavet endnu
+            buildDen(world);
+        }
+
+        if(isNight){
+            goToDen(world);
+        } else if (isAlpha()) {
+            huntRabbit(world);
+        } else {
+            moveTowardAlpha(world);
+        }
 
         return;
     }
@@ -39,12 +49,14 @@ public class Wolf extends Animal{
         return location;
     }
 
-    public void moveTowardAlpha(Location currentLocation, World world) {
+    public void moveTowardAlpha(World world) {
+        Wolf alpha = pack.getAlphaWolfFromPack();
+        if (!world.isOnTile(alpha)) return;          // alfaen er  i hulen 
+
         Location here = world.getLocation(this);
-        Location alphaLocation = getAlphaWolfLocation(world);
-        if(Helpers.getDistance(here, getAlphaWolfLocation(world)) <3) return; //hvis distance = 2 eller mindre, skal den ikke bevæge sig tættere på. Ellers risikerer vi at indespærre alpha.
-        
-        stepToward(world, currentLocation, alphaLocation); 
+        Location alphaLocation = world.getLocation(alpha);
+        if (Helpers.getDistance(here, alphaLocation) < 3) return;
+        stepToward(world, here, alphaLocation);
     }
 
     private boolean isAlpha() {
@@ -124,9 +136,36 @@ public class Wolf extends Animal{
         return new DisplayInformation(Color.GRAY, image_key);
     }
 
-    @Override 
+    @Override
     public void death(World world) {
         pack.wolves.remove(this);
+        if (pack.getDen() != null) pack.getDen().removeWolf(this);  
         super.death(world);
+    }
+
+    public void actInDen(World world) {
+        WolfDen den = pack.getDen();
+        if(isNight) den.boomBoomPow(world);
+        else den.leave(world, this);
+    }
+
+    public void buildDen(World world) {
+        Location here = world.getLocation(this);
+        Object ground = world.getNonBlocking(here);
+        if(ground instanceof Grass) world.delete(ground);
+        else if (ground != null) return; // != null i dette tilfælde kan for eksempel være kaninhule
+
+        WolfDen den = new WolfDen(pack, here);
+        world.setTile(here, den);
+        pack.setDen(den);
+
+    }
+
+    public void goToDen(World world) {
+        WolfDen den = pack.getDen();
+        if(den == null) return;
+        Location here = world.getLocation(this);
+        if(Helpers.getDistance(here, den.getLocation()) <2) den.enter(world, this);
+        else stepToward(world, here, den.getLocation());
     }
 }

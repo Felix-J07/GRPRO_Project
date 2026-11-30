@@ -12,14 +12,14 @@ class WolfPack implements Entity {
     protected int max_steps_without_food = 8;
     Random random = new Random();
     protected int pack_id;
+    protected WolfDen den;
 
     WolfPack(int amount) {
         this.amount = amount;
         this.pack_id = random.nextInt(500000);
         this.wolves = new ArrayList<Wolf>();
         for(int i = 0; i < amount; i++) {
-            Wolf wolfie = new Wolf(energy, max_age, max_steps_without_food, this);
-            wolves.add(wolfie);
+            createWolf();
         }
     }
 
@@ -37,8 +37,21 @@ class WolfPack implements Entity {
     }
 
     public void feedPack(int food_energy) {
-    for (Wolf w : wolves) {
-        w.energy += food_energy;
+        for (Wolf w : wolves) {
+            w.energy += food_energy;
+        }
     }
-}
+
+    public Wolf createWolf() {
+        Wolf wolfie = new Wolf(energy, max_age, max_steps_without_food, this);
+        wolves.add(wolfie); 
+        return wolfie;
+    }
+
+    public WolfDen getDen() { 
+        return den; 
+    }
+    public void setDen(WolfDen den) { 
+        this.den = den; 
+    }
 }
