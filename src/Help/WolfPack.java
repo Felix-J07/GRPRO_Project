@@ -7,9 +7,9 @@ class WolfPack implements Entity {
     Wolf wolf;
     protected int amount;
     protected ArrayList<Wolf> wolves;
-    protected int energy = 1;
-    protected int max_age = 2;
-    protected int max_steps_without_food = 5;
+    protected int energy = 40;
+    protected int max_age = 50;
+    protected int max_steps_without_food = 8;
     Random random = new Random();
     protected int pack_id;
 
@@ -35,4 +35,10 @@ class WolfPack implements Entity {
     public boolean getNonBlockingStatus() {
         return false;
     }
+
+    public void feedPack(int food_energy) {
+    for (Wolf w : wolves) {
+        w.energy += food_energy;
+    }
+}
 }
