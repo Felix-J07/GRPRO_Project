@@ -37,16 +37,18 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         return true;
     }
 
-    protected void eatObject(World world, Class<?> type) {
+    protected boolean eatObject(World world, Class<?> type) {
         Location current = world.getLocation(this);
         Location nearby_object = Helpers.getRandomNearbyOfType(world, current, type, true, true);
 
         if (nearby_object != null && world.isTileEmpty(nearby_object)) {
             world.move(this, nearby_object);
             world.delete(world.getNonBlocking(nearby_object));
+            return true;
         } else {
             Location empty_tile = Helpers.getRandomEmptySurroundingTile(world, current);
             moveToLocation(world, empty_tile);
+            return false;
         }
     }
 

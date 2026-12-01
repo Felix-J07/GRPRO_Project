@@ -9,7 +9,7 @@ public class WolfPack implements Entity {
     protected ArrayList<Wolf> wolves;
     protected int energy = 40;
     protected int max_age = 50;
-    protected int max_steps_without_food = 8;
+    protected int max_steps_without_food = 60;
     Random random = new Random();
     protected int pack_id;
     protected WolfDen den;

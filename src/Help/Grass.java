@@ -12,8 +12,10 @@ public class Grass implements NonBlocking, Actor, Entity {
     @Override 
     public void act(World world) {
         Random random = new Random();
-        if(random.nextBoolean() && world.isDay()) {
+        if(random.nextInt(50) > 45 && world.isDay()) {
             spread(world);
+        } else if(random.nextInt(50) > 46 && world.isNight()) { //2 forskellige Randoms. Der er hermed lidt større chance for at sprede, end at slette. Græs spredes om dagen og dør om natten.
+            removeGrass(world);
         }
     } 
 
@@ -42,6 +44,11 @@ public class Grass implements NonBlocking, Actor, Entity {
         return neighboursArray.get(randomNeighbour);
         */
     }
+
+    public void removeGrass(World world) {
+        world.delete(this);
+    }
+        
 
     @Override
     public boolean getNonBlockingStatus() {

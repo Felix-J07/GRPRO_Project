@@ -24,11 +24,16 @@ public class WolfDen implements NonBlocking, DynamicDisplayInformationProvider {
     }
 
     public void leave(World world, Wolf wolf) {
-        Location exit = Helpers.getRandomEmptySurroundingTile(world, location);
-        if(exit == null) return;
+        Location exit = Helpers.getRandomEmptySurroundingTile(world, location);   
+
+        if (exit == null) {                                                         
+            List<Location> wider = new ArrayList<>(world.getEmptySurroundingTiles(location, 2));
+            if (wider.isEmpty()) return;                                           
+            exit = wider.get(new Random().nextInt(wider.size()));               
+        }
+
         world.setTile(exit, wolf);
         inside.remove(wolf);
-
     }
     
 
@@ -54,6 +59,6 @@ public class WolfDen implements NonBlocking, DynamicDisplayInformationProvider {
 
      @Override
     public DisplayInformation getInformation() {
-        return new DisplayInformation(Color.DARK_GRAY, "hole");   
+        return new DisplayInformation(Color.YELLOW, "hole");   
     }
 }

@@ -27,6 +27,8 @@ public class Wolf extends Animal{
             return;
         }
 
+        if(isFighting(world)) return;
+
         if(isAlpha() && pack.getDen() == null) { // ingen hule er lavet endnu
             buildDen(world);
         }
@@ -133,7 +135,7 @@ public class Wolf extends Animal{
         } else {
             image_key = "wolf-small";
         }
-        return new DisplayInformation(Color.GRAY, image_key);
+        return new DisplayInformation(Color.RED, image_key);
     }
 
     @Override
@@ -168,4 +170,36 @@ public class Wolf extends Animal{
         if(Helpers.getDistance(here, den.getLocation()) <2) den.enter(world, this);
         else stepToward(world, here, den.getLocation());
     }
+
+
+    public boolean isFighting(World world) {
+        Location here = world.getLocation(this);
+
+        for(Location tile : world.getSurroundingTiles(here)) {
+            Object object = world.getTile(tile);
+            if(object instanceof Wolf) {
+                Wolf enemy = (Wolf) object;
+                if(enemy.pack != this.pack) {
+                    fight(world, enemy);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void fight(World world, Wolf enemy) {
+        Wolf winner;
+        if(this.energy == enemy.energy) {
+            winner = random.nextBoolean() ? this : enemy;
+        } else if(this.energy > enemy.energy) {
+            winner = this;
+        } else {
+            winner = enemy;
+        }
+
+        Wolf loser = (winner == this) ? enemy : this; // hvis winner == this, så sæt loser til enemy. Ellers enemy = this.
+        loser.death(world);
+    }
+
 }

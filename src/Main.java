@@ -10,7 +10,7 @@ import java.io.FileNotFoundException;
 import Help.Grass;
 import Help.Burrow;
 import Help.Input;
-import Help.WolfPack;
+import Help.Wolf;
 
 public class Main {
 
@@ -31,7 +31,7 @@ public class Main {
 
         p.setDisplayInformation(Grass.class, new DisplayInformation(Color.GREEN, "grass"));
         p.setDisplayInformation(Burrow.class, new DisplayInformation(Color.GREEN, "hole"));
-        p.setDisplayInformation(WolfPack.class, new DisplayInformation(Color.BLACK));
+        p.setDisplayInformation(Wolf.class, new DisplayInformation(Color.BLACK));
 
         p.show();
     }
