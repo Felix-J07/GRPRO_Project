@@ -103,16 +103,26 @@ public class Input {
 
     public void loadEntities(World world) {
         for (Entry entry : entities) {
-            int loops_amount = entry.name.equals("wolf") ? 1 : entry.amount;
-        
-            for (int i = 0; i < loops_amount; i++) {
+            if (entry.name.equals("wolf")) {
+                loadWolfPack(world, entry.amount);   // ulve håndteres for sig
+                continue;                            // spring resten af løkken over for denne linje
+            }
+
+            for (int i = 0; i < entry.amount; i++) {
                 Entity entity = entityNameToObject(world, entry.name, entry.center, entry.amount);
-                itumulator.world.Location empty_tile = Helpers.getRandomEmptyTile(world, entity.getNonBlockingStatus());
-        
+                Location empty_tile = Helpers.getRandomEmptyTile(world, entity.getNonBlockingStatus());
                 if (empty_tile == null) throw new RuntimeException("More entities in file than space on map");
-        
                 world.setTile(empty_tile, entity);
             }
+        }
+    }
+
+    private void loadWolfPack(World world, int amount) {
+        WolfPack pack = new WolfPack(amount);        // én flok for hele linjen
+        for (Wolf wolf : pack.getWolfPack()) {
+            Location empty_tile = Helpers.getRandomEmptyTile(world, false);
+            if (empty_tile == null) throw new RuntimeException("More entities in file than space on map");
+            world.setTile(empty_tile, wolf);         // hver ulv på kortet
         }
     }
 
@@ -124,8 +134,6 @@ public class Input {
                 return new Grass();
             case "burrow":
                 return new Burrow();
-            case "wolf":
-                return new WolfPack(amount);
             case "bear":
                 if (center == null) center = Helpers.getRandomEmptyTile(world, false);
                 return new Bear(center);
