@@ -74,7 +74,7 @@ public class Rabbit extends Animal {
             }
 
             if (energy <= getting_hungry) {
-                eatObject(world, Grass.class);
+                if (eatObject(world, Grass.class)) energy += 20;
             } else {
                 Location current = world.getLocation(this);
                 Location nearby_rabbit = Helpers.getRandomNearbyOfType(world, current, Rabbit.class, false, false);
