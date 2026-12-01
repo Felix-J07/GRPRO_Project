@@ -4,24 +4,31 @@ import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.World;
+import java.util.Random;
 
 import java.awt.Color;
 
 //Berry-klassen består bl.a. af metoderne eatBerries() og hasBerries(), som kaldes af bjørnen.
 
-public abstract class Berry implements Actor, DynamicDisplayInformationProvider, Entity {
+public class Berry implements Actor, DynamicDisplayInformationProvider, Entity {
     private boolean hasBerries;
     private int stepsSinceEaten;
     private int regrowTime;
     private int energyValue;
     private String berryType;
 
-    public Berry(String berryType, int regrowTime, int energyValue) {
-        this.berryType = berryType;
-        this.regrowTime = regrowTime;
-        this.energyValue = energyValue;
+    public Berry() {
+        Random r = new Random();
+        if (r.nextBoolean()) {
+            this.berryType = "Blueberry";
+            this.energyValue = 50;
+        } else {
+            this.berryType = "Raspberry";
+            this.energyValue = 45;
+        }
         this.hasBerries = true;
         this.stepsSinceEaten = 0;
+        this.regrowTime = 5;
     }
 
     //stepsSinceEaten sammenlignes med regrowTime, for at kontrollerer hvornår busken har bær igen.
@@ -65,6 +72,6 @@ public abstract class Berry implements Actor, DynamicDisplayInformationProvider,
         } else {
             image_key = "bush";
         }
-        return new DisplayInformation(Color.GREEN, image_key);
+        return new DisplayInformation(Color.PINK, image_key);
     }
 }

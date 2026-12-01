@@ -15,7 +15,7 @@ import Help.WolfPack;
 public class Main {
 
     public static void main(String[] args) {
-        Input input = new Input("t2-4b.txt");//tf1-1.txt
+        Input input = new Input("t2-6a.txt");//tf1-1.txt
         try {
             input.readFromFile();
         } catch (FileNotFoundException e) {

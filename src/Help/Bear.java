@@ -15,7 +15,7 @@ public class Bear extends Animal {
     private final int reproduction_chance = 5;
     private boolean tired;
     private final int energy_from_other_animal = 100;
-    private final int energy_from_berry = 50;
+    //private final int energy_from_berry = 50;
 
     public Bear(Location center) {
         super(200, 10*itumulator.world.World.getTotalDayDuration(), 5*itumulator.world.World.getTotalDayDuration());
@@ -153,9 +153,12 @@ public class Bear extends Animal {
     private boolean getFood(World world) {
         Location nearby_berry = Helpers.getRandomNearbyOfType(world, world.getCurrentLocation(), Berry.class, true, true);
         if (nearby_berry == null) return false;
+
+        Object berry_object = world.getNonBlocking(nearby_berry);
+        if (!(berry_object instanceof Berry) || !((Berry) berry_object).hasBerries()) return false;
+
         world.move(this, nearby_berry);
-        world.delete(world.getNonBlocking(nearby_berry));
-        energy += energy_from_berry;
+        energy += ((Berry) berry_object).eatBerries();
         return true;
     }
 
@@ -177,7 +180,7 @@ public class Bear extends Animal {
     public void hurt(World world) {
         energy--;
         if (energy <= 0) {
-            death(world);;
+            death(world);
         }
         Location next = Helpers.getNextTile(world, world.getLocation(this), center);
         if (next != null) world.move(this, next);
