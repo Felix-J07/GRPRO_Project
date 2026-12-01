@@ -135,7 +135,7 @@ public class Wolf extends Animal{
         } else {
             image_key = "wolf-small";
         }
-        return new DisplayInformation(Color.GRAY, image_key);
+        return new DisplayInformation(Color.RED, image_key);
     }
 
     @Override

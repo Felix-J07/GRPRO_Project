@@ -129,9 +129,9 @@ public class Bear extends Animal {
                 ((Bear) intruder).hurt(world);
                 tired = true;
             }
-        }
+        } else if (intruder instanceof Animal) ((Animal) intruder).death(world);
 
-        world.delete(intruder);
+        //world.delete(intruder);
         world.move(this, intruder_location);
         energy = energy_from_other_animal;
     }
@@ -195,6 +195,6 @@ public class Bear extends Animal {
         } else {
             image_key = "bear";
         }
-        return new DisplayInformation(Color.GRAY, image_key);
+        return new DisplayInformation(Color.BLUE, image_key);
     }
 }
