@@ -129,6 +129,8 @@ public class Input {
             case "bear":
                 if (center == null) center = Helpers.getRandomEmptyTile(world, false);
                 return new Bear(center);
+            // case "berry":
+                // return new Berry();
             default:
                 throw new IllegalArgumentException("Entity name " + name + " not recognised");
         }

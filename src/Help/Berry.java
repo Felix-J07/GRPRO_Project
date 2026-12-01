@@ -9,7 +9,7 @@ import java.awt.Color;
 
 //Berry-klassen består bl.a. af metoderne eatBerries() og hasBerries(), som kaldes af bjørnen.
 
-public abstract class Berry implements Actor, DynamicDisplayInformationProvider {
+public abstract class Berry implements Actor, DynamicDisplayInformationProvider, Entity {
     private boolean hasBerries;
     private int stepsSinceEaten;
     private int regrowTime;
@@ -50,6 +50,11 @@ public abstract class Berry implements Actor, DynamicDisplayInformationProvider 
     //Get-metode så bjørnen kan se om busken har bær
     public boolean hasBerries() {
         return hasBerries;
+    }
+
+    @Override 
+    public boolean getNonBlockingStatus() {
+        return true;
     }
 
     @Override
