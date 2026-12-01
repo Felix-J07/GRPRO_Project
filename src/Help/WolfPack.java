@@ -3,7 +3,7 @@ package Help;
 import java.util.*;
 import itumulator.world.Location;
 
-class WolfPack implements Entity {
+public class WolfPack implements Entity {
     Wolf wolf;
     protected int amount;
     protected ArrayList<Wolf> wolves;

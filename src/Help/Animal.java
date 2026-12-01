@@ -27,12 +27,14 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         this.random = new Random();
     }
 
-    protected void animalAging(World world) {
+    protected boolean animalAging(World world) {
         age++;
         energy -= energy_use_per_day;
         if (energy <= 0 || age >= max_age) {
             death(world);
+            return false;
         }
+        return true;
     }
 
     protected void eatObject(World world, Class<?> type) {

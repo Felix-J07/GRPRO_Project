@@ -68,7 +68,7 @@ public class Rabbit extends Animal {
             movedDuringNight = false;
 
             if (!world.isOnTile(this)) {
-                moveFromBurrowToWorldTiles(world);
+                if (!moveFromBurrowToWorldTiles(world)) return;
                 act(world);
                 return;
             }
@@ -122,7 +122,7 @@ public class Rabbit extends Animal {
         movedDuringNight = true;
     }
 
-    private void moveFromBurrowToWorldTiles(World world) {
+    private boolean moveFromBurrowToWorldTiles(World world) {
         Location burrow_location = world.getLocation(burrow);
         if (world.isTileEmpty(burrow_location)) {
             world.setTile(world.getLocation(burrow), this);
@@ -130,11 +130,12 @@ public class Rabbit extends Animal {
             Location surrounding_location = Helpers.getRandomEmptySurroundingTile(world, world.getLocation(burrow));
             if (surrounding_location == null) {
                 Location empty_tile = Helpers.getRandomEmptyTile(world, false);
-                if (empty_tile == null) return;
+                if (empty_tile == null) return false;
                 world.setTile(empty_tile, this);
             }
             else world.setTile(surrounding_location, this);
         }
+        return true;
     }
 
     // private void eatGrass(World world) {

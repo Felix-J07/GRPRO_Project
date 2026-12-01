@@ -28,12 +28,14 @@ public class Bear extends Animal {
     @Override 
     public void act(World world) {
         isNight = world.isNight();
-        animalAging(world);
+        if (!animalAging(world)) return;
         Location current = world.getCurrentLocation();
 
         if (tired) {
             if (!inTerritory(world)) {
-                world.move(this, Helpers.getNextTile(world, current, current));
+                Location next = Helpers.getNextTile(world, current, center);
+                if (next == null) return;
+                world.move(this, next);
                 return;
             }
             sleeping = true;
@@ -59,7 +61,9 @@ public class Bear extends Animal {
             if (intruder_location != null) {
                 int distance = Helpers.getDistance(current, intruder_location);
                 if (distance >= 2) {
-                    world.move(this, Helpers.getNextTile(world, current, intruder_location));
+                    Location next = Helpers.getNextTile(world, current, intruder_location);
+                    if (next == null) return;
+                    world.move(this, next);
                     return;
                 }
                 handleIntruder(world, intruder_location);
