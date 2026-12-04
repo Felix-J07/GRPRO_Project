@@ -14,7 +14,7 @@ public class WolfPack implements Entity {
     protected int pack_id;
     protected WolfDen den;
 
-    WolfPack(int amount) {
+    public WolfPack(int amount) {
         this.amount = amount;
         this.pack_id = random.nextInt(500000);
         this.wolves = new ArrayList<Wolf>();
