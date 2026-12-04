@@ -26,17 +26,19 @@ public class WolfTest {
     Location startLocationWolf3;
     Location startLocationWolf4;
     Location startLocationWolfDen;
+    Location startLocationRabbit;
     World world;
     List<Wolf> wolves;
 
     @BeforeEach 
     public void setUp() {
-        world = new World(10);
+        world = new World(11);
         rabbit = new Rabbit();
         startLocationWolf1 = new Location(1,1);
         startLocationWolf2 = new Location(4,1);     
         startLocationWolf3 = new Location(1,4);
         startLocationWolf4 = new Location(8,8);
+        startLocationRabbit = new Location(9,2);
 
         pack = new WolfPack(4);
         wolves = pack.getWolfPack();
@@ -44,7 +46,7 @@ public class WolfTest {
         world.setTile(startLocationWolf2, wolves.get(1));
         world.setTile(startLocationWolf3, wolves.get(2));
         world.setTile(startLocationWolf4, wolves.get(3));
-
+        world.setTile(startLocationRabbit, rabbit);
     }
 
 
@@ -56,13 +58,14 @@ public class WolfTest {
         Location locationBeforeDeath = world.getLocation(w);
 
         assertTrue(world.isOnTile(w));
-
+        
         w.death(world);
         List<Wolf> wolvesAfterDeath = pack.getWolfPack();
         int sifeAfterDeath = wolvesAfterDeath.size();
 
         assertNotEquals(sizeBeforeDeath, sifeAfterDeath);
         assertNotNull(locationBeforeDeath);
+        assertFalse(world.contains(w));
     }
 
     @Test
@@ -130,6 +133,28 @@ public class WolfTest {
         assertNotEquals(insideSize, insideSizeAfterAct);
     }
 
+
+    @Test
+    public void alphaEatsRabbit() {
+        Wolf wolfie = pack.getAlphaWolfFromPack();
+        world.setDay();
+
+        Location here = world.getLocation(wolfie);
+        Location rightOfWolf = new Location(here.getX() + 1, here.getY());
+        world.move(rabbit, rightOfWolf);
+
+        int energyBefore = wolfie.getEnergy();
+        Wolf wolfieOther = wolves.get(3);
+        int energyBeforeForAnotherWolf = wolfieOther.getEnergy();
+
+        wolfie.act(world);
+
+        assertFalse(world.contains(rabbit));
+        assertTrue(world.contains(wolfie));
+        assertTrue(energyBefore < wolfie.getEnergy());
+        assertTrue(energyBeforeForAnotherWolf < wolfieOther.getEnergy());
+    }
+
     @Test 
     public void WolvesReproduce() {
         Wolf wolfie = wolves.get(2);
@@ -147,6 +172,28 @@ public class WolfTest {
         world.setDay();
         assertTrue(wolvesSizeBefore < wolves.size());
 
+    }
+
+    @Test
+    public void wolvesFight() {
+        Wolf wolfie = pack.getAlphaWolfFromPack();
+
+        for (Wolf w : new ArrayList<>(wolves)) {
+            if (w != wolfie) w.death(world);
+        }
+
+        WolfPack enemyPack = new WolfPack(1);
+        Wolf enemyWolf = enemyPack.getAlphaWolfFromPack();
+        Location nextToWolf = Helpers.getRandomEmptySurroundingTile(world, world.getLocation(wolfie));
+        world.setTile(nextToWolf, enemyWolf);
+
+        enemyWolf.setEnergy(20);
+        wolfie.setEnergy(50);
+
+        wolfie.act(world);
+
+        assertFalse(world.contains(enemyWolf));
+        assertTrue(world.contains(wolfie));
     }
 
 }

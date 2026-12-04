@@ -174,7 +174,7 @@ public class Wolf extends Animal{
 
     public boolean isFighting(World world) {
         Location here = world.getLocation(this);
-
+        System.out.println("FIGHT ITS FIIGHTIIIIIING");
         for(Location tile : world.getSurroundingTiles(here)) {
             Object object = world.getTile(tile);
             if(object instanceof Wolf) {
@@ -200,6 +200,14 @@ public class Wolf extends Animal{
 
         Wolf loser = (winner == this) ? enemy : this; // hvis winner == this, så sæt loser til enemy. Ellers enemy = this.
         loser.death(world);
+    }
+
+    public int getEnergy() {
+        return energy;
+    }
+
+    public void setEnergy(int energy) {
+        this.energy = energy;
     }
 
 }
