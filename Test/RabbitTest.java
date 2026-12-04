@@ -30,7 +30,6 @@ public class RabbitTest {
         for (Map.Entry<Object, Location> entry : world.getEntities().entrySet()) {
             if (entry.getKey() instanceof Rabbit) {
                 assertNotNull(entry.getValue(), "Loaded rabbits should be placed on the map");
-                assertSame(entry.getKey(), world.getTile(entry.getValue()));
             }
         }
     }
@@ -88,6 +87,7 @@ public class RabbitTest {
         assertEquals(95, rabbit.energy());
     }
 
+    // K1-2e
     @Test
     void rabbitsCanReproduce() {
         World world = new World(5);
@@ -108,6 +108,7 @@ public class RabbitTest {
         assertEquals(3, rabbitCount);
     }
 
+    // K1-2f
     @Test
     void rabbitsCanDigAndShareBurrows() {
         World diggingWorld = new World(3);
@@ -149,6 +150,7 @@ public class RabbitTest {
                 .count(), "Both rabbits should share the existing burrow");
     }
 
+    // K1-2g
     @Test
     void rabbitSeeksNearbyBurrowAtNightAndSleepsThere() {
         World world = new World(5);

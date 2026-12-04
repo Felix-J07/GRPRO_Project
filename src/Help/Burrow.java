@@ -7,6 +7,6 @@ import java.awt.Color;
 public class Burrow implements NonBlocking, Entity {
     @Override
     public boolean getNonBlockingStatus() {
-        return false;
+        return true;
     }
 }
