@@ -3,7 +3,6 @@ package Help;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
-import itumulator.world.NonBlocking;
 import itumulator.world.World;
 import java.util.Random;
 
@@ -11,7 +10,7 @@ import java.awt.Color;
 
 //Berry-klassen består bl.a. af metoderne eatBerries() og hasBerries(), som kaldes af bjørnen.
 
-public class Berry implements Actor, DynamicDisplayInformationProvider, Entity, NonBlocking {
+public class Berry implements Actor, DynamicDisplayInformationProvider, Entity {
     private boolean hasBerries;
     private int stepsSinceEaten;
     private int regrowTime;
@@ -53,9 +52,10 @@ public class Berry implements Actor, DynamicDisplayInformationProvider, Entity, 
         return hasBerries;
     }
 
+    // Busken er en blokerende entitet (den står på sit eget felt, og bjørnen kan ikke gå ind på den)
     @Override 
     public boolean getNonBlockingStatus() {
-        return true;
+        return false;
     }
 
     @Override

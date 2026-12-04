@@ -2,6 +2,7 @@ package Help;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -15,7 +16,6 @@ public class Bear extends Animal {
     private final int reproduction_chance = 5;
     private boolean tired;
     private final int energy_from_other_animal = 100;
-    //private final int energy_from_berry = 50;
 
     public Bear(Location center) {
         super(200, 10*itumulator.world.World.getTotalDayDuration(), 5*itumulator.world.World.getTotalDayDuration());
@@ -93,15 +93,17 @@ public class Bear extends Animal {
         return;
     }
 
+    // Kun dyr tæller som indtrængere - buske og andre objekter ignoreres
     private Location checkTerritory(World world) {
         if (!inTerritory(world)) return null;
-        Set<Location> territory = world.getSurroundingTiles();
+        Set<Location> territory = new HashSet<>(world.getSurroundingTiles());
         territory.add(center);
         List<Location> list = new ArrayList<>();
         for (Location tile : territory) {
             if (tile.equals(world.getCurrentLocation())) continue;
 
-            if (!world.isTileEmpty(tile)) list.add(tile);
+            Object object = world.getTile(tile);
+            if (object instanceof Animal) list.add(tile);
         }
         if (list.isEmpty()) return null;
 
@@ -131,7 +133,6 @@ public class Bear extends Animal {
             }
         } else if (intruder instanceof Animal) ((Animal) intruder).death(world);
 
-        //world.delete(intruder);
         world.move(this, intruder_location);
         energy = energy_from_other_animal;
     }
@@ -150,22 +151,30 @@ public class Bear extends Animal {
         world.setTile(new_bear_location, new Bear(new_bear_location));
     }
 
+    // Spiser fra en busk på et af de 8 omkringliggende felter (bjørnen flytter sig ikke, og busken slettes ikke).
+    // Hvis flere buske med bær er i nærheden, vælges en tilfældig.
     private boolean getFood(World world) {
-        Location nearby_berry = Helpers.getRandomNearbyOfType(world, world.getCurrentLocation(), Berry.class, true, true);
-        if (nearby_berry == null) return false;
+        Location current = world.getCurrentLocation();
+        List<Berry> bushes_with_berries = new ArrayList<>();
 
-        Object berry_object = world.getNonBlocking(nearby_berry);
-        if (!(berry_object instanceof Berry) || !((Berry) berry_object).hasBerries()) return false;
+        for (Location tile : world.getSurroundingTiles(current)) {
+            Object object = world.getTile(tile);
+            if (object instanceof Berry && ((Berry) object).hasBerries()) {
+                bushes_with_berries.add((Berry) object);
+            }
+        }
 
-        world.move(this, nearby_berry);
-        energy += ((Berry) berry_object).eatBerries();
+        if (bushes_with_berries.isEmpty()) return false;
+
+        Berry chosen = bushes_with_berries.get(random.nextInt(bushes_with_berries.size()));
+        energy += chosen.eatBerries();
         return true;
     }
 
     private void randomMove(World world) {
         for (int i = 0; i < 5; i++) {
             Location next = Helpers.getRandomEmptySurroundingTile(world, world.getCurrentLocation());
-            if (inTerritory(world, next)) {
+            if (next != null && inTerritory(world, next)) {
                 world.move(this, next);
                 return;
             }
