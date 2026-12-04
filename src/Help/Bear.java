@@ -18,7 +18,7 @@ public class Bear extends Animal {
     private final int energy_from_other_animal = 100;
 
     public Bear(Location center) {
-        super(200, 10*itumulator.world.World.getTotalDayDuration(), 5*itumulator.world.World.getTotalDayDuration());
+        super(200, 10*itumulator.world.World.getTotalDayDuration(), 5*itumulator.world.World.getTotalDayDuration(), 100);
         if (center == null) throw new RuntimeException("Bear teritorium center not defined");
         this.center = center;
         // Tired when getting born

@@ -11,15 +11,17 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
     protected int max_age;
     protected int age;
     protected int max_steps_without_food;
+    protected int carcass_Energy;
     protected int getting_hungry;
     protected boolean sleeping;
     protected int energy_use_per_day;
     protected Random random;
 
-    public Animal(int energy, int max_age, int max_steps_without_food) {
+    public Animal(int energy, int max_age, int max_steps_without_food, int carcass_Energy) {
         this.energy = energy;
         this.max_age = max_age;
         this.max_steps_without_food = max_steps_without_food;
+        this.carcass_Energy = carcass_Energy;
         this.sleeping = false;
         this.age = 0;
         this.energy_use_per_day = energy/max_steps_without_food;
