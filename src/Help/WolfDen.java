@@ -55,6 +55,10 @@ public class WolfDen implements NonBlocking, DynamicDisplayInformationProvider {
         inside.remove(wolf);   
     }
 
+    public List<Wolf> getWolvesInside() {
+        return inside;
+    }
+
 
 
      @Override
