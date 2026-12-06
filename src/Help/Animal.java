@@ -6,6 +6,7 @@ import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.World;
+
 public abstract class Animal implements Actor, DynamicDisplayInformationProvider, Entity {
     protected int energy;
     protected int max_age;
@@ -54,23 +55,37 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
+    // Spiser et bid af et ådsel på den givne placering. Returnerer den energi der blev spist (0 hvis der ikke er et ådsel).
+    protected int eatFromCarcass(World world, Location carcass_location, int bite) {
+        Object object = world.getTile(carcass_location);
+        if (!(object instanceof Carcass)) return 0;
+
+        Carcass carcass = (Carcass) object;
+        return carcass.eat(world, bite);
+    }
+
     protected void moveToLocation(World world, Location empty_tile) {
         if (empty_tile != null) world.move(this, empty_tile);
     }
 
+    // Når et dyr dør, efterlader det et ådsel på det felt det stod på.
+    // Dyr der ikke står på kortet (fx i en hule eller et hul) efterlader intet.
     protected void death(World world) {
+        if (!world.isOnTile(this)) {
+            world.delete(this);
+            return;
+        }
+
+        Location location = world.getLocation(this);
         world.delete(this);
+
+        if (world.isTileEmpty(location)) {
+            world.setTile(location, new Carcass(carcass_Energy));
+        }
     }
 
     @Override
     public boolean getNonBlockingStatus() {
         return false;
     }
-
-    /* @Override 
-    public DisplayInformation getInformation() {
-        String image_key;
-        return new DisplayInformation(Color.GRAY, image_key);
-    } */
-    
 }

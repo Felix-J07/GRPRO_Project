@@ -16,6 +16,7 @@ public class Bear extends Animal {
     private final int reproduction_chance = 5;
     private boolean tired;
     private final int energy_from_other_animal = 100;
+    private final int bite_size = 50;
 
     public Bear(Location center) {
         super(200, 10*itumulator.world.World.getTotalDayDuration(), 5*itumulator.world.World.getTotalDayDuration(), 100);
@@ -131,9 +132,14 @@ public class Bear extends Animal {
                 ((Bear) intruder).hurt(world);
                 tired = true;
             }
-        } else if (intruder instanceof Animal) ((Animal) intruder).death(world);
+        } else if (intruder instanceof Animal) {
+            // Dyret dræbes og efterlader et ådsel, som bjørnen spiser af
+            ((Animal) intruder).death(world);
+            energy += eatFromCarcass(world, intruder_location, bite_size);
+            return;
+        }
 
-        world.move(this, intruder_location);
+        if (world.isTileEmpty(intruder_location)) world.move(this, intruder_location);
         energy = energy_from_other_animal;
     }
 
@@ -155,6 +161,14 @@ public class Bear extends Animal {
     // Hvis flere buske med bær er i nærheden, vælges en tilfældig.
     private boolean getFood(World world) {
         Location current = world.getCurrentLocation();
+
+        // Ådsler spises før bær
+        Location carcass_location = Helpers.getRandomNearbyOfType(world, current, Carcass.class, false, false);
+        if (carcass_location != null) {
+            energy += eatFromCarcass(world, carcass_location, bite_size);
+            return true;
+        }
+
         List<Berry> bushes_with_berries = new ArrayList<>();
 
         for (Location tile : world.getSurroundingTiles(current)) {
@@ -190,6 +204,7 @@ public class Bear extends Animal {
         energy--;
         if (energy <= 0) {
             death(world);
+            return;
         }
         Location next = Helpers.getNextTile(world, world.getLocation(this), center);
         if (next != null) world.move(this, next);
