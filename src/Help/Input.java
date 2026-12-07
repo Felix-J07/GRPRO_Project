@@ -31,7 +31,14 @@ public class Input {
         "t2-5a.txt",
         "t2-6a.txt",
         "tf2-1.txt",
-        "tf2-2.txt"
+        "tf2-2.txt",
+        "t3-1a.txt",
+        "t3-1b.txt",
+        "t3-1c.txt",
+        "t3-2ab.txt",
+        "tf3-1a.txt",
+        "tf3-2a.txt",
+        "tf3-3ab.txt"
     };
     private String input_file;
 
@@ -146,6 +153,8 @@ public class Input {
                 return new Bear(center);
             case "berry":
                 return new Berry();
+            case "Carcass":
+                return new Carcass(Carcass.DEFAULT_MEAT);
             default:
                 throw new IllegalArgumentException("Entity name " + name + " not recognised");
         }

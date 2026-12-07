@@ -9,8 +9,9 @@ public class Wolf extends Animal{
     private boolean isNight;
     private Random random = new Random();
     private WolfPack pack;
+    private final int bite_size = 30;
     public Wolf(int energy, int max_age, int max_steps_without_food, WolfPack pack) {
-        super(energy, max_age, max_steps_without_food);
+        super(energy, max_age, max_steps_without_food, 60);
         this.pack = pack;
     }
 
@@ -36,7 +37,7 @@ public class Wolf extends Animal{
         if(isNight){
             goToDen(world);
         } else if (isAlpha()) {
-            huntRabbit(world);
+            huntFood(world);
         } else {
             moveTowardAlpha(world);
         }
@@ -88,28 +89,43 @@ public class Wolf extends Animal{
 
     } */
 
-    public void eatRabbit(World world, Location rabbit_location) {
+    // Ulven dræber kaninen. Kaninen efterlader et ådsel, som ulven spiser af senere.
+    public void killRabbit(World world, Location rabbit_location) {
         Object prey = world.getTile(rabbit_location);
-        if(prey instanceof Rabbit) {
-            world.delete(prey);
-            world.move(this, rabbit_location);
-            pack.feedPack(30);
+        if (prey instanceof Rabbit) {
+            ((Rabbit) prey).death(world);
         }
     }
 
-    public void huntRabbit(World world) {
+    // Ulven spiser af ådslet, og hele flokken får energien.
+    public void eatCarcass(World world, Location carcass_location) {
+        int eaten = eatFromCarcass(world, carcass_location, bite_size);
+        pack.feedPack(eaten);
+    }
+
+    public void huntFood(World world) {
         Location here = world.getLocation(this);
+
+        // 1. Ådsler i nærheden spises først
+        Location carcassLocation = Helpers.getNearestOfType(world, here, Carcass.class, false, false, 3);
+        if (carcassLocation != null) {
+            if (Helpers.getDistance(here, carcassLocation) == 1) {
+                eatCarcass(world, carcassLocation);
+            } else {
+                stepToward(world, here, carcassLocation);
+            }
+            return;
+        }
+
+        // 2. Ellers jagtes en kanin inden for 3 felter
         Location rabbitLocation = Helpers.getNearestOfType(world, here, Rabbit.class, false, false, 3);
-        
-        //Skal være indenfor 3 tiles væk, ellers bevæger den sig bare til nearby empty tile
-        if(rabbitLocation == null) { 
+        if (rabbitLocation == null) {
             moveToLocation(world, Helpers.getRandomEmptySurroundingTile(world, here));
         } else if (Helpers.getDistance(here, rabbitLocation) == 1) {
-            eatRabbit(world, rabbitLocation);
+            killRabbit(world, rabbitLocation);
         } else {
             stepToward(world, here, rabbitLocation);
         }
-
     }
 
     public void stepToward(World world, Location here, Location target) {
@@ -174,6 +190,7 @@ public class Wolf extends Animal{
 
     public boolean isFighting(World world) {
         Location here = world.getLocation(this);
+
         for(Location tile : world.getSurroundingTiles(here)) {
             Object object = world.getTile(tile);
             if(object instanceof Wolf) {

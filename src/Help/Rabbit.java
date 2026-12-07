@@ -22,7 +22,7 @@ public class Rabbit extends Animal {
     private boolean isNight;
 
     public Rabbit() {
-        super(100, 5*itumulator.world.World.getTotalDayDuration(), itumulator.world.World.getTotalDayDuration());
+        super(100, 5*itumulator.world.World.getTotalDayDuration(), itumulator.world.World.getTotalDayDuration(), 30);
         this.movedDuringNight = false;
         this.queue = new LinkedList<>();
         this.sleeping = false;
