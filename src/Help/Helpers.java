@@ -18,19 +18,15 @@ public class Helpers {
 
     public static Location getRandomEmptyTile(World w, boolean non_blocking) {
         int worldSize = w.getSize();
-        int worldSizeSquared = worldSize*worldSize;
-
         Random r = new Random();
-
-        Location location;
-        do {
-            if (w.getEntities().size() >= worldSizeSquared) return null;
-            int randomTileX = r.nextInt(0,worldSize);
-            int randomTileY = r.nextInt(0,worldSize);
-            location = new Location(randomTileX, randomTileY);
+        List<Location> availableLocations = new ArrayList<>();
+        for (Location location : getAllTiles(worldSize)) {
+            if (non_blocking ? !w.containsNonBlocking(location) : w.isTileEmpty(location)) {
+                availableLocations.add(location);
+            }
         }
-        while((non_blocking && w.containsNonBlocking(location)) || (!non_blocking && !w.isTileEmpty(location)));
-        return location;
+        if (availableLocations.isEmpty()) return null;
+        return availableLocations.get(r.nextInt(availableLocations.size()));
     }
 
     public static Location getRandomEmptySurroundingTile(World w, Location l) {
@@ -44,7 +40,7 @@ public class Helpers {
     public static Location getRandomEmptyTileInRadiusIncludingCenter(World w, Location l, int radius) {
         Random r = new Random();
         Set<Location> neighbours = w.getEmptySurroundingTiles(l, radius);
-        neighbours.add(l);
+        if (w.isTileEmpty(l)) neighbours.add(l);
         List<Location> list = new ArrayList<>(neighbours);
         if (list.size() == 0) return null;
         return list.get(r.nextInt(list.size()));

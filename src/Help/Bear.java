@@ -29,7 +29,7 @@ public class Bear extends Animal {
     public void act(World world) {
         isNight = world.isNight();
         if (!animalAging(world)) return;
-        Location current = world.getCurrentLocation();
+        Location current = world.getLocation(this);
 
         if (tired) {
             if (!inTerritory(world)) {
@@ -57,12 +57,12 @@ public class Bear extends Animal {
                 }
             }
 
-            Location intruder_location = checkTerritory(world);
+            Location intruder_location = checkTerritory(world, current);
             if (intruder_location != null) {
                 int distance = Helpers.getDistance(current, intruder_location);
                 if (distance >= 2) {
                     Location next = Helpers.getNextTile(world, current, intruder_location);
-                    if (next == null) return;
+                    if (next == null || !inTerritory(world, next)) return;
                     world.move(this, next);
                     return;
                 }
@@ -70,15 +70,17 @@ public class Bear extends Animal {
                 return;
             }
 
-            Location nearby_bear = Helpers.getNearestOfType(world, current, getClass(), false, true, 3);
-            if (nearby_bear != null && !tired && random.nextInt() < reproduction_chance) {
+            Location nearby_bear = Helpers.getNearestOfType(world, current, getClass(), false, false, 3);
+            if (nearby_bear != null && !tired && random.nextInt(100) < reproduction_chance) {
                 int distance = Helpers.getDistance(current, nearby_bear);
-                Location next_tile = Helpers.getNextTile(world, current, nearby_bear);
-                if (next_tile != null) {
-                    if (distance >= 2) {
+                if (distance > 1) {
+                    Location next_tile = Helpers.getNextTile(world, current, nearby_bear);
+                    if (next_tile != null && inTerritory(world, next_tile)) {
                         world.move(this, next_tile);
                         return;
                     }
+                } else {
+                    reproduction(world, nearby_bear);
                     tired = true;
                     return;
                 }
@@ -93,25 +95,29 @@ public class Bear extends Animal {
         return;
     }
 
-    // Kun dyr tæller som indtrængere - buske og andre objekter ignoreres
-    private Location checkTerritory(World world) {
+    private Location checkTerritory(World world, Location current) {
         if (!inTerritory(world)) return null;
-        Set<Location> territory = new HashSet<>(world.getSurroundingTiles());
-        territory.add(center);
-        List<Location> list = new ArrayList<>();
-        for (Location tile : territory) {
-            if (tile.equals(world.getCurrentLocation())) continue;
-
-            Object object = world.getTile(tile);
-            if (object instanceof Animal) list.add(tile);
+        Set<Location> terrirory = new HashSet<>(world.getSurroundingTiles(current, 3));
+        terrirory.add(center);
+        List<Location> nearestAnimals = new ArrayList<>();
+        int nearestDistance = Integer.MAX_VALUE;
+        for (Location tile : terrirory) {
+            if (tile.equals(current) || !(world.getTile(tile) instanceof Animal)) continue;
+            int distance = Helpers.getDistance(current, tile);
+            if (distance > 1 && !inTerritory(world, tile)) continue;
+            if (distance < nearestDistance) {
+                nearestAnimals.clear();
+                nearestDistance = distance;
+            }
+            if (distance == nearestDistance) nearestAnimals.add(tile);
         }
-        if (list.isEmpty()) return null;
+        if (nearestAnimals.isEmpty()) return null;
 
-        return list.get(random.nextInt(list.size()));
+        return nearestAnimals.get(random.nextInt(nearestAnimals.size()));
     }
 
     private boolean inTerritory(World world) {
-        return inTerritory(world, world.getCurrentLocation());
+        return inTerritory(world, world.getLocation(this));
     }
 
     private boolean inTerritory(World world, Location l) {
@@ -119,7 +125,7 @@ public class Bear extends Animal {
     }
 
     private void handleIntruder(World world, Location intruder_location) {
-        if (Helpers.getDistance(world.getCurrentLocation(), intruder_location) > 1) throw new IllegalArgumentException("Distance to intruder is greater than 1");
+        if (Helpers.getDistance(world.getLocation(this), intruder_location) > 1) throw new IllegalArgumentException("Distance to intruder is greater than 1");
 
         Object intruder = world.getTile(intruder_location);
         if (intruder instanceof Bear) {
@@ -134,27 +140,32 @@ public class Bear extends Animal {
         } else if (intruder instanceof Animal) ((Animal) intruder).death(world);
 
         world.move(this, intruder_location);
-        energy = energy_from_other_animal;
+        energy += energy_from_other_animal;
     }
 
     private void reproduction(World world, Location nearby_bear_location) {
-        if (Helpers.getDistance(world.getCurrentLocation(), nearby_bear_location) > 1) throw new IllegalArgumentException("Distance to partner is greater than 1");
+        if (Helpers.getDistance(world.getLocation(this), nearby_bear_location) > 1) throw new IllegalArgumentException("Distance to partner is greater than 1");
 
         Object nearby_bear_object = world.getTile(nearby_bear_location);
         if (!(nearby_bear_object instanceof Bear)) throw new IllegalArgumentException("Location for bear does not contain bear");
 
-        Location new_bear_location;
-        do {
-            new_bear_location = Helpers.getRandomEmptyTile(world, false);
-        } while (new_bear_location != null && (Helpers.getDistance(this.center, new_bear_location) <= 1 || Helpers.getDistance(nearby_bear_location, ((Bear) nearby_bear_object).getCenter()) <= 1));
+        Bear partner = (Bear) nearby_bear_object;
+        List<Location> available_locations = new ArrayList<>();
+        for (Location location : Helpers.getAllTiles(world.getSize())) {
+            if (world.isTileEmpty(location) && Helpers.getDistance(center, location) > 1 && Helpers.getDistance(partner.center, location) > 1) {
+                available_locations.add(location);
+            }
+        }
+        if (available_locations.isEmpty()) return;
 
+        Location new_bear_location = available_locations.get(random.nextInt(available_locations.size()));
         world.setTile(new_bear_location, new Bear(new_bear_location));
     }
 
     // Spiser fra en busk på et af de 8 omkringliggende felter (bjørnen flytter sig ikke, og busken slettes ikke).
     // Hvis flere buske med bær er i nærheden, vælges en tilfældig.
     private boolean getFood(World world) {
-        Location current = world.getCurrentLocation();
+        Location current = world.getLocation(this);
         List<Berry> bushes_with_berries = new ArrayList<>();
 
         for (Location tile : world.getSurroundingTiles(current)) {
@@ -173,7 +184,7 @@ public class Bear extends Animal {
 
     private void randomMove(World world) {
         for (int i = 0; i < 5; i++) {
-            Location next = Helpers.getRandomEmptySurroundingTile(world, world.getCurrentLocation());
+            Location next = Helpers.getRandomEmptySurroundingTile(world, world.getLocation(this));
             if (next != null && inTerritory(world, next)) {
                 world.move(this, next);
                 return;
@@ -190,6 +201,7 @@ public class Bear extends Animal {
         energy--;
         if (energy <= 0) {
             death(world);
+            return;
         }
         Location next = Helpers.getNextTile(world, world.getLocation(this), center);
         if (next != null) world.move(this, next);

@@ -30,7 +30,6 @@ public class Input {
         "t2-4b.txt",
         "t2-5a.txt",
         "t2-6a.txt",
-        "t2-7a.txt",
         "tf2-1.txt",
         "tf2-2.txt"
     };
@@ -110,9 +109,17 @@ public class Input {
 
             for (int i = 0; i < entry.amount; i++) {
                 Entity entity = entityNameToObject(world, entry.name, entry.center, entry.amount);
-                Location empty_tile = Helpers.getRandomEmptyTile(world, entity.getNonBlockingStatus());
-                if (empty_tile == null) throw new RuntimeException("More entities in file than space on map");
-                world.setTile(empty_tile, entity);
+                Location tile;
+                if (entity instanceof Bear) {
+                    tile = ((Bear) entity).getCenter();
+                    if (world.getTile(tile) != null) tile = Helpers.getRandomEmptyTile(world, entity.getNonBlockingStatus());
+                }
+                else {
+                    tile = Helpers.getRandomEmptyTile(world, entity.getNonBlockingStatus());
+                }
+                
+                if (tile == null) throw new RuntimeException("More entities in file than space on map");
+                world.setTile(tile, entity);
             }
         }
     }
