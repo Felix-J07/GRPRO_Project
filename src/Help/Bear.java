@@ -10,6 +10,10 @@ import itumulator.executable.DisplayInformation;
 import itumulator.world.Location;
 import itumulator.world.World;
 
+/**
+ * The bear class is a subclass of the animal class that contains and makes the stuffing 
+ * for a basic bear's information and functionality.
+ */
 public class Bear extends Animal {
     private boolean isNight;
     private Location center;
@@ -18,6 +22,10 @@ public class Bear extends Animal {
     private final int energy_from_other_animal = 100;
     private final int bite_size = 50;
 
+    /**
+     * Initializes a new bear object with the given parameters.
+     * @param center The center location of the bear's territory.
+     */
     public Bear(Location center) {
         super(200, 10*itumulator.world.World.getTotalDayDuration(), 5*itumulator.world.World.getTotalDayDuration(), 100);
         if (center == null) throw new RuntimeException("Bear teritorium center not defined");
@@ -26,6 +34,11 @@ public class Bear extends Animal {
         this.tired = true;
     }
 
+    /**
+     * Performs the bear's actions in the world.
+     * @param world The world in which the bear exists.
+     * @see itumulator.simulator.Actor#act(itumulator.world.World)
+     */
     @Override 
     public void act(World world) {
         isNight = world.isNight();
@@ -96,6 +109,13 @@ public class Bear extends Animal {
         return;
     }
 
+    /**
+     * Checks if there are any intruders in the bear's territory.
+     * An intruder is an animal that is not a bear and is within the bear's territory.
+     * @param world The world in which the bear exists.
+     * @param current The current location of the bear.
+     * @return The location of the nearest intruder, or null if there are no intruders.
+     */
     private Location checkTerritory(World world, Location current) {
         if (!inTerritory(world)) return null;
         Set<Location> terrirory = new HashSet<>(world.getSurroundingTiles(current, 3));
@@ -105,11 +125,14 @@ public class Bear extends Animal {
         for (Location tile : terrirory) {
             if (tile.equals(current) || !(world.getTile(tile) instanceof Animal)) continue;
             int distance = Helpers.getDistance(current, tile);
+            
             if (distance > 1 && !inTerritory(world, tile)) continue;
+            
             if (distance < nearestDistance) {
                 nearestAnimals.clear();
                 nearestDistance = distance;
             }
+            
             if (distance == nearestDistance) nearestAnimals.add(tile);
         }
         if (nearestAnimals.isEmpty()) return null;
@@ -117,14 +140,32 @@ public class Bear extends Animal {
         return nearestAnimals.get(random.nextInt(nearestAnimals.size()));
     }
 
+    /**
+     * Checks if the bear is within its territory.
+     * @param world The world in which the bear exists.
+     * @return true if the bear is within its territory, false otherwise.
+     */
     private boolean inTerritory(World world) {
         return inTerritory(world, world.getLocation(this));
     }
 
+    /**
+     * Checks if a given location is within the bear's territory.
+     * @param world The world in which the bear exists.
+     * @param l The location to check.
+     * @return true if the location is within the bear's territory, false otherwise.
+     */
     private boolean inTerritory(World world, Location l) {
         return Helpers.getDistance(l, center) <= 1;
     }
 
+    /**
+     * Handles the interaction with an intruder in the bear's territory.
+     * If the intruder is another bear, it will either reproduce or fight.
+     * If the intruder is an animal, it will be eaten.
+     * @param world The world in which the bear exists.
+     * @param intruder_location The location of the intruder.
+     */
     private void handleIntruder(World world, Location intruder_location) {
         if (Helpers.getDistance(world.getLocation(this), intruder_location) > 1) throw new IllegalArgumentException("Distance to intruder is greater than 1");
 
@@ -139,7 +180,7 @@ public class Bear extends Animal {
                 tired = true;
             }
         } else if (intruder instanceof Animal) {
-            // Dyret dræbes og efterlader et ådsel, som bjørnen spiser af
+            // The animal is killed and leaves a carcass, which the bear eats from
             ((Animal) intruder).death(world);
             energy += eatFromCarcass(world, intruder_location, bite_size);
             return;
@@ -149,6 +190,12 @@ public class Bear extends Animal {
         energy += energy_from_other_animal;
     }
 
+    /**
+     * Handles the reproduction process between two bears.
+     * A new bear is created at a random empty location that is not adjacent to either parent.
+     * @param world The world in which the bears exist.
+     * @param nearby_bear_location The location of the nearby bear to reproduce with.
+     */
     private void reproduction(World world, Location nearby_bear_location) {
         if (Helpers.getDistance(world.getLocation(this), nearby_bear_location) > 1) throw new IllegalArgumentException("Distance to partner is greater than 1");
 
@@ -157,7 +204,7 @@ public class Bear extends Animal {
 
         Bear partner = (Bear) nearby_bear_object;
         List<Location> available_locations = new ArrayList<>();
-        for (Location location : Helpers.getAllTiles(world.getSize())) {
+        for (Location location : Helpers.getAllTiles(world)) {
             if (world.isTileEmpty(location) && Helpers.getDistance(center, location) > 1 && Helpers.getDistance(partner.center, location) > 1) {
                 available_locations.add(location);
             }
@@ -168,13 +215,18 @@ public class Bear extends Animal {
         world.setTile(new_bear_location, new Bear(new_bear_location));
     }
 
-    // Spiser fra en busk på et af de 8 omkringliggende felter (bjørnen flytter sig ikke, og busken slettes ikke).
-    // Hvis flere buske med bær er i nærheden, vælges en tilfældig.
+    /**
+     * Tries to find food for the bear in its vicinity.
+     * The bear prioritizes eating from carcasses over berries.
+     * @param world The world in which the bear exists.
+     * @return true if the bear found and consumed food, false otherwise.
+     */
     private boolean getFood(World world) {
         Location current = world.getLocation(this);
 
-        // Ådsler spises før bær
+        // Carcasses are prioritized over berries
         Location carcass_location = Helpers.getRandomNearbyOfType(world, current, Carcass.class, false, false);
+        
         if (carcass_location != null) {
             energy += eatFromCarcass(world, carcass_location, bite_size);
             return true;
@@ -196,6 +248,12 @@ public class Bear extends Animal {
         return true;
     }
 
+    /**
+     * Moves the bear to a random empty tile within its territory.
+     * The bear will attempt to move to a random empty surrounding tile up to 5 times.
+     * If no suitable tile is found, it will move to a random empty tile within a radius of 1 from its territory center.
+     * @param world The world in which the bear exists.
+     */
     private void randomMove(World world) {
         for (int i = 0; i < 5; i++) {
             Location next = Helpers.getRandomEmptySurroundingTile(world, world.getLocation(this));
@@ -211,8 +269,14 @@ public class Bear extends Animal {
         world.move(this, next);
     }
 
+    /**
+     * Reduces the bear's energy by 50 due to being hurt.
+     * If the bear's energy drops to 0 or below, it dies.
+     * If the bear survives, it will attempt to move towards its territory center.
+     * @param world The world in which the bear exists.
+     */
     public void hurt(World world) {
-        energy--;
+        energy -= 50;
         if (energy <= 0) {
             death(world);
             return;
@@ -221,10 +285,20 @@ public class Bear extends Animal {
         if (next != null) world.move(this, next);
     }
 
+    /**
+     * Getter method for the center location of the bear's territory.
+     * @return The center location of the bear's territory.
+     */
     public Location getCenter() {
         return center;
     }
 
+    /**
+     * Provides the display information for the bear, including its color and image key.
+     * The display information changes based on whether it is night or if the bear is sleeping.
+     * @return DisplayInformation containing the color and image key for the bear.
+     * @see itumulator.executable.DynamicDisplayInformationProvider#getInformation()
+     */
     @Override 
     public DisplayInformation getInformation() {
         String image_key;
