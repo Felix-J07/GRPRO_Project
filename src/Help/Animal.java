@@ -123,6 +123,10 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
+    public int getCarcassEnergy() {
+        return carcass_Energy;
+    }
+
     /**
      * Returns the non-blocking status of the entity.
      * This method is used to determine if the entity is non-blocking.
