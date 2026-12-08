@@ -56,7 +56,7 @@ public class CarcassTest {
     @Test
     void deadAnimalLeavesCarcassOnItsTile() {
         Location location = new Location(2, 2);
-        Rabbit rabbit = new Rabbit();
+        TestRabbit rabbit = new TestRabbit();
         world.setTile(location, rabbit);
 
         rabbit.death(world);
@@ -90,7 +90,7 @@ public class CarcassTest {
         Location bearLocation = new Location(2, 2);
         Location carcassLocation = new Location(2, 3);
 
-        Bear bear = new Bear(bearLocation);
+        TestBear bear = new TestBear(bearLocation);
         world.setTile(bearLocation, bear);
         world.setTile(carcassLocation, new Carcass(50));
 
@@ -133,5 +133,23 @@ public class CarcassTest {
 
         assertEquals(20, carcass.eat(world, 30)); // kun 20 tilbage
         assertFalse(world.contains(carcass));
+    }
+
+    private static class TestRabbit extends Rabbit {
+        @Override
+        public void death(World world) {
+            super.death(world);
+        }
+    }
+
+    private static class TestBear extends Bear {
+        public TestBear(Location location) {
+            super(location);
+        }
+
+        @Override
+        public int eatFromCarcass(World world, Location carcass_location, int bite) {
+            return super.eatFromCarcass(world, carcass_location, bite);
+        }
     }
 }

@@ -123,10 +123,18 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         }
     }
 
+    /**
+     * Gets the energy to be placed in a carcass.
+     * @return The energy value of the carcass.
+     */
     public int getCarcassEnergy() {
         return carcass_Energy;
     }
 
+    /**
+     * Gets the current energy level of the animal.
+     * @return The current energy of the animal.
+     */
     public int getEnergy() {
         return energy;
     }

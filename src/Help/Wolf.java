@@ -254,14 +254,6 @@ public class Wolf extends Animal {
     }
 
     /**
-     * Gets the current energy level of the wolf.
-     * @return The current energy of the wolf.
-     */
-    public int getEnergy() {
-        return energy;
-    }
-
-    /**
      * Sets the energy level of the wolf.
      * @param energy The new energy level to set for the wolf.
      */
