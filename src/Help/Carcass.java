@@ -6,6 +6,8 @@ import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.World;
+import java.util.*;
+import itumulator.world.Location;
 
 /**
  * The Carcass class represents a carcass in the simulation.
@@ -14,9 +16,11 @@ import itumulator.world.World;
  */
 public class Carcass implements Actor, DynamicDisplayInformationProvider, Entity {
     public static final int DEFAULT_MEAT = 50;
-
+    private Fungus fungus;
+    private Random random = new Random();
     private int meat;        // hvor meget kød der er tilbage
     private int stepsLeft;   // hvor mange steps før ådslet er rådnet helt væk
+    private int size; // hvor meget kød der OPRINDELIGT var
 
     /**
      * Initializes a new Carcass object with the specified amount of meat.
@@ -26,6 +30,7 @@ public class Carcass implements Actor, DynamicDisplayInformationProvider, Entity
     public Carcass(int meat) {
         this.meat = meat;
         this.stepsLeft = 2 * World.getTotalDayDuration();
+        this.size = meat;
     }
 
     /**
@@ -39,6 +44,10 @@ public class Carcass implements Actor, DynamicDisplayInformationProvider, Entity
         // TODO: Additional logic to be added here to handle the dead_type
     }
 
+    public Carcass(int meat, boolean hasFungus) {
+        this(meat);
+        if (hasFungus) this.fungus = new Fungus();
+    }
     /**
      * The act method is called on each simulation step.
      * It decreases the number of steps left before the carcass decomposes.
@@ -51,9 +60,10 @@ public class Carcass implements Actor, DynamicDisplayInformationProvider, Entity
         // Ådslet kan allerede være spist op i dette step
         if (!world.contains(this)) return;
 
-        stepsLeft--;
+        if(fungus == null && random.nextInt(100) < 2) fungus = new Fungus();
+        stepsLeft -= (fungus != null) ? 2:1; //hvis der er fungus, nedbryder den dobbelt så hurtigt.
         if (stepsLeft <= 0) {
-            world.delete(this); // nedbrudt, selvom det ikke er spist
+            dissapear(world); // nedbrudt, selvom det ikke er spist
         }
     }
 
@@ -70,9 +80,23 @@ public class Carcass implements Actor, DynamicDisplayInformationProvider, Entity
         meat -= eaten;
 
         if (meat <= 0) {
-            world.delete(this);
+            dissapear(world);
         }
         return eaten;
+    }
+
+    public void dissapear(World world) {
+        Location location = world.getLocation(this);
+        world.delete(this);
+        if(fungus != null) fungus.release(world, location, size);
+    }
+
+    public boolean hasFungus() {
+        return fungus != null;
+    }
+
+    public void infect() {
+        if(fungus == null) fungus = new Fungus();
     }
 
     /**
