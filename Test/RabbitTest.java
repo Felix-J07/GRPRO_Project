@@ -49,7 +49,7 @@ public class RabbitTest {
         }
 
         assertFalse(world.contains(rabbit), "A rabbit with no food should eventually die");
-        assertNull(world.getTile(location));
+        assertInstanceOf(Help.Carcass.class, world.getTile(location));
     }
 
     // K1-2c

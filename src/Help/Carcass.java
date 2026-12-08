@@ -79,7 +79,6 @@ public class Carcass implements Actor, DynamicDisplayInformationProvider, Entity
      * Returns the non-blocking status of the carcass.
      * This method is used to determine if the carcass is non-blocking.
      * @return false, as carcasses are blocking entities in the simulation.
-     * @see itumulator.simulator.Actor#getNonBlockingStatus()
      */
     @Override
     public boolean getNonBlockingStatus() {

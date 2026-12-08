@@ -180,7 +180,6 @@ public class Rabbit extends Animal {
      * Provides display information for the rabbit, including its color and image representation based on whether it is night or day.
      * The rabbit's appearance changes based on the time of day.
      * @return DisplayInformation containing the color and image key for the rabbit.
-     * @see itumulator.executable.DynamicDisplayInformationProvider#getInformation()
      */
     @Override 
     public DisplayInformation getInformation() {

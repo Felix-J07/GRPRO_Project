@@ -37,7 +37,6 @@ public class Bear extends Animal {
     /**
      * Performs the bear's actions in the world.
      * @param world The world in which the bear exists.
-     * @see itumulator.simulator.Actor#act(itumulator.world.World)
      */
     @Override 
     public void act(World world) {
@@ -183,6 +182,7 @@ public class Bear extends Animal {
             // The animal is killed and leaves a carcass, which the bear eats from
             ((Animal) intruder).death(world);
             energy += eatFromCarcass(world, intruder_location, bite_size);
+            if (world.isTileEmpty(intruder_location)) world.move(this, intruder_location);
             return;
         }
 
@@ -297,7 +297,6 @@ public class Bear extends Animal {
      * Provides the display information for the bear, including its color and image key.
      * The display information changes based on whether it is night or if the bear is sleeping.
      * @return DisplayInformation containing the color and image key for the bear.
-     * @see itumulator.executable.DynamicDisplayInformationProvider#getInformation()
      */
     @Override 
     public DisplayInformation getInformation() {

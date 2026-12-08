@@ -13,7 +13,7 @@ public class Wolf extends Animal {
     private boolean isNight;
     private Random random = new Random();
     private WolfPack pack;
-    private final int bite_size = 30;
+    private final int bite_size = 50;
 
     /**
      * Initializes a new Wolf object with the given parameters.
@@ -106,8 +106,8 @@ public class Wolf extends Animal {
         Object prey = world.getTile(rabbit_location);
         if (prey instanceof Rabbit) {
             ((Rabbit) prey).death(world);
-            world.move(this, rabbit_location);
-            pack.feedPack(((Rabbit) prey).getCarcassEnergy());
+            eatCarcass(world, rabbit_location);
+            if (world.isTileEmpty(rabbit_location)) world.move(this, rabbit_location);
         }
     }
 

@@ -47,7 +47,7 @@ public class Tema2Tests {
         w.setTile(l, wolfie);
 
         wolfie.death(w);
-        assertNull(w.getTile(l));
+        assertInstanceOf(Help.Carcass.class, w.getTile(l));
         assertFalse(w.contains(wolfie));
     }
 
@@ -293,16 +293,19 @@ public class Tema2Tests {
     void bearEatBerry() {
         World world = new World(3);
         Bear bear = new Bear(new Location(0, 0));
-        world.setTile(new Location(1, 1), bear);
+        Location bear_location = new Location(1, 1);
+        world.setTile(bear_location, bear);
 
         // Bear dies without food
         for (int i = 0; i < 100; i++) {
             bear.act(world);
         }
         assertFalse(world.contains(bear));
+        
+        if (!world.isTileEmpty(bear_location)) world.delete(world.getTile(bear_location));
 
         Bear berryBear = new Bear(new Location(0, 0));
-        world.setTile(new Location(1, 1), berryBear);
+        world.setTile(bear_location, berryBear);
         Berry berry = new Berry();
         world.setTile(new Location(2,2), berry);
 

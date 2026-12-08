@@ -19,6 +19,11 @@ public class WolfPack implements Entity {
     protected int pack_id;
     protected WolfDen den;
 
+    /**
+     * Constructs a WolfPack with the specified number of wolves.
+     * Each wolf is created and added to the pack.
+     * @param amount The number of wolves in the pack.
+     */
     public WolfPack(int amount) {
         this.amount = amount;
         this.pack_id = random.nextInt(500000);
