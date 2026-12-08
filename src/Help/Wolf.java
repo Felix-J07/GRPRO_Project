@@ -106,8 +106,7 @@ public class Wolf extends Animal {
         Object prey = world.getTile(rabbit_location);
         if (prey instanceof Rabbit) {
             ((Rabbit) prey).death(world);
-            world.move(this, rabbit_location);
-            pack.feedPack(((Rabbit) prey).getCarcassEnergy());
+            eatCarcass(world, rabbit_location);
         }
     }
 
