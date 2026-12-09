@@ -68,4 +68,15 @@ public class GrassTest {
         Rabbit r = new Rabbit();
         assertDoesNotThrow(() -> w.setTile(l, r));
     }
+
+    @Test
+    public void grassSpreadWhenNoEmptySurroundingTiles() {
+        World w = new World(1);
+        Grass g = new Grass();
+        Location l = new Location(0,0);
+        w.setTile(l, g);
+
+        Grass new_grass = g.spread(w);
+        assertNull(new_grass);
+    }
 }

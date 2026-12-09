@@ -195,6 +195,8 @@ public class Helpers {
     public static Location getRandomEmptySurroundingNonBlockingLocation(World world, Location location) {
         Set<Location> neighbours = world.getSurroundingTiles(location);
         List<Location> list = new ArrayList<>(neighbours);
+
+        if (list.size() == 0) return null;
         
         Location neighbour = null;
         Random random = new Random();

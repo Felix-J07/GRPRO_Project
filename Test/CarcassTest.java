@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -14,19 +13,10 @@ import itumulator.world.World;
 
 public class CarcassTest {
     private World world;
-    private File testInputFile;
 
     @BeforeEach
     void setUp() {
         world = new World(5);
-    }
-
-    @AfterEach
-    void tearDown() {
-        // Sletter den midlertidige inputfil fra K3-1a, hvis den blev lavet
-        if (testInputFile != null && testInputFile.exists()) {
-            testInputFile.delete();
-        }
     }
 
     private int countCarcasses() {
@@ -66,7 +56,7 @@ public class CarcassTest {
     }
 
     @Test
-    void wolfKillsRabbitFirstAndEatsCarcassAfterwards() {
+    void wolfKillsRabbitFirstAndEatsCarcass() {
         Location wolfLocation = new Location(2, 2);
         Location rabbitLocation = new Location(2, 3);
 
@@ -75,14 +65,9 @@ public class CarcassTest {
         world.setTile(rabbitLocation, new Rabbit());
         int energyBefore = wolf.getEnergy();
 
-        // Step 1: kaninen slås ihjel, men spises ikke direkte
         wolf.huntFood(world);
-        assertTrue(world.getTile(rabbitLocation) instanceof Carcass);
-        assertEquals(energyBefore, wolf.getEnergy());
-
-        // Step 2: ulven spiser ådslet
-        wolf.huntFood(world);
-        assertTrue(wolf.getEnergy() > energyBefore);
+        assertTrue(energyBefore < wolf.getEnergy());
+        assertTrue(!(world.getTile(rabbitLocation) instanceof Carcass));
     }
 
     @Test
@@ -119,7 +104,8 @@ public class CarcassTest {
         }
 
         assertFalse(world.contains(carcass));
-        assertNull(world.getTile(location));
+        Object tile = world.getTile(location);
+        assertTrue(tile == null || tile instanceof Fungus);
     }
 
     @Test

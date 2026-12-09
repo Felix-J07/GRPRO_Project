@@ -26,7 +26,7 @@ public class Rabbit extends Animal {
      * Initializes the rabbit's energy, age, and other attributes.
      */
     public Rabbit() {
-        super(100, 5*itumulator.world.World.getTotalDayDuration(), itumulator.world.World.getTotalDayDuration(), 30);
+        super(100, 5*itumulator.world.World.getTotalDayDuration(), itumulator.world.World.getTotalDayDuration(), 40);
         this.movedDuringNight = false;
         this.queue = new LinkedList<>();
         this.sleeping = false;

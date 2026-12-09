@@ -15,6 +15,7 @@ import itumulator.world.World;
  */
 public abstract class Animal implements Actor, DynamicDisplayInformationProvider, Entity {
     protected int energy;
+    protected int start_energy;
     protected int max_age;
     protected int age;
     protected int max_steps_without_food;
@@ -33,6 +34,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
      */
     public Animal(int energy, int max_age, int max_steps_without_food, int carcass_Energy) {
         this.energy = energy;
+        this.start_energy = energy;
         this.max_age = max_age;
         this.max_steps_without_food = max_steps_without_food;
         this.carcass_Energy = carcass_Energy;
@@ -119,16 +121,17 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
         world.delete(this);
 
         if (world.isTileEmpty(location)) {
-            world.setTile(location, new Carcass(carcass_Energy));
+            world.setTile(location, new Carcass(getCarcassEnergy()));
         }
     }
 
     /**
      * Gets the energy to be placed in a carcass.
+     * This value is calculated based on the animal's current energy, maximum age, and energy usage per day.
      * @return The energy value of the carcass.
      */
     public int getCarcassEnergy() {
-        return carcass_Energy;
+        return (int) Math.round(carcass_Energy * Math.max((double) this.energy / this.start_energy, 0.1));
     }
 
     /**
@@ -143,6 +146,7 @@ public abstract class Animal implements Actor, DynamicDisplayInformationProvider
      * Returns the non-blocking status of the entity.
      * This method is used to determine if the entity is non-blocking.
      * @return false, as animals are blocking entities in the simulation.
+     * @see Entity#getNonBlockingStatus()
      */
     @Override
     public boolean getNonBlockingStatus() {

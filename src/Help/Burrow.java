@@ -11,6 +11,7 @@ public class Burrow implements NonBlocking, Entity {
      * Returns the non-blocking status of the entity.
      * This method is used to determine if the entity is non-blocking.
      * @return true as burrows implement the NonBlocking interface.
+     * @see Entity#getNonBlockingStatus()
      */
     @Override
     public boolean getNonBlockingStatus() {

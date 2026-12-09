@@ -34,20 +34,16 @@ public class Carcass implements Actor, DynamicDisplayInformationProvider, Entity
     }
 
     /**
-     * Initializes a new Carcass object with the specified amount of meat.
+     * Initializes a new Carcass object with the specified amount of meat and fungus presence.
      * The carcass will last for twice the total day duration (40 steps) before decomposing.
      * @param meat The initial amount of meat in the carcass.
-     * @param dead_type The animal type of the dead entity.
+     * @param hasFungus A boolean indicating whether the carcass has fungus or not.
      */
-    public Carcass(int meat, String dead_type) {
-        this(meat);
-        // TODO: Additional logic to be added here to handle the dead_type
-    }
-
     public Carcass(int meat, boolean hasFungus) {
         this(meat);
         if (hasFungus) this.fungus = new Fungus();
     }
+
     /**
      * The act method is called on each simulation step.
      * It decreases the number of steps left before the carcass decomposes.
@@ -61,9 +57,9 @@ public class Carcass implements Actor, DynamicDisplayInformationProvider, Entity
         if (!world.contains(this)) return;
 
         if(fungus == null && random.nextInt(100) < 2) fungus = new Fungus();
-        stepsLeft -= (fungus != null) ? 2:1; //hvis der er fungus, nedbryder den dobbelt så hurtigt.
+        stepsLeft -= (fungus != null) ? 2:1; // If includes fungi, it rots faster
         if (stepsLeft <= 0) {
-            dissapear(world); // nedbrudt, selvom det ikke er spist
+            dissapear(world); // Rotted away
         }
     }
 
@@ -85,24 +81,45 @@ public class Carcass implements Actor, DynamicDisplayInformationProvider, Entity
         return eaten;
     }
 
+    /**
+     * The dissapear method removes the carcass from the world.
+     * If the carcass has fungus, it releases the fungus into the world at the carcass's location.
+     * @param world The world in which the carcass exists.
+     */
     public void dissapear(World world) {
         Location location = world.getLocation(this);
         world.delete(this);
         if(fungus != null) fungus.release(world, location, size);
     }
 
+    /**
+     * Checks if the carcass has fungus.
+     * @return true if the carcass has fungus, false otherwise.
+     */
     public boolean hasFungus() {
         return fungus != null;
     }
 
+    /**
+     * Infects the carcass with fungus if it is not already infected.
+     */
     public void infect() {
         if(fungus == null) fungus = new Fungus();
+    }
+
+    /**
+     * Gets the amount of meat (energy) left in the carcass.
+     * @return The amount of meat left in the carcass.
+     */
+    public int getCarcassEnergy() {
+        return meat;
     }
 
     /**
      * Returns the non-blocking status of the carcass.
      * This method is used to determine if the carcass is non-blocking.
      * @return false, as carcasses are blocking entities in the simulation.
+     * @see Entity#getNonBlockingStatus()
      */
     @Override
     public boolean getNonBlockingStatus() {

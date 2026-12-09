@@ -36,6 +36,7 @@ public class Input {
         "t2-6a.txt",
         "tf2-1.txt",
         "tf2-2.txt",
+        "tf2-4.txt",
         "t3-1a.txt",
         "t3-1b.txt",
         "t3-1c.txt",
@@ -92,10 +93,10 @@ public class Input {
             String dead_type = null;
             String amount_string = line[1];
             if ((line[0].equals("carcass") || line[0].equals("cordyceps")) && line.length == 3) {
-                dead_type = line[1];
+                dead_type = line[1].toLowerCase();
                 amount_string = line[2];
             }
-            entities.add(new Entry(line[0], parseAmount(amount_string), centerLocation, dead_type));
+            entities.add(new Entry(line[0].toLowerCase(), parseAmount(amount_string), centerLocation, dead_type));
         }
         s.close();
     }
@@ -214,7 +215,7 @@ public class Input {
             case "berry":
                 return new Berry();
             case "carcass":
-                return new Carcass(Carcass.DEFAULT_MEAT, dead_type);
+                return new Carcass(Carcass.DEFAULT_MEAT, "fungi".equals(dead_type));
             case "cordyceps":
                 return null; // Placeholder for Cordyceps entity
             default:

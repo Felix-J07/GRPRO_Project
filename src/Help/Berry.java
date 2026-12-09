@@ -74,6 +74,7 @@ public class Berry implements Actor, DynamicDisplayInformationProvider, Entity {
      * Returns the non-blocking status of the entity.
      * This method is used to determine if the entity is non-blocking.
      * @return false, as bushes are blocking entities in the simulation.
+     * @see Entity#getNonBlockingStatus()
      */
     @Override 
     public boolean getNonBlockingStatus() {

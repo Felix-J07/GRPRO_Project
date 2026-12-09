@@ -90,6 +90,7 @@ public class WolfPack implements Entity {
     /**
      * Returns the non-blocking status of the wolf pack, indicating whether it can be interacted with in the simulation.
      * @return false, indicating that the wolf pack is blocking.
+     * @see Entity#getNonBlockingStatus()
      */
     @Override 
     public boolean getNonBlockingStatus() {

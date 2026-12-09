@@ -54,6 +54,7 @@ public class Grass implements NonBlocking, Actor, Entity {
      * Returns the non-blocking status of the entity.
      * This method is used to determine if the entity is non-blocking, 
      * @return true as grass implements the NonBlocking interface.
+     * @see Entity#getNonBlockingStatus()
      */
     @Override
     public boolean getNonBlockingStatus() {
