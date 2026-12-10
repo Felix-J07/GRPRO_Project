@@ -5,7 +5,6 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import Help.Grass;
 import Help.Helpers;
 import itumulator.world.World;
 import itumulator.world.Location;
@@ -17,7 +16,6 @@ import Help.Rabbit;
 import static org.junit.jupiter.api.Assertions.*;
 import java.util.*;
 
-import org.junit.jupiter.api.*;
 public class WolfTest {
     WolfPack pack;
     Rabbit rabbit;

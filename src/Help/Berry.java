@@ -4,7 +4,6 @@ import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.World;
-import java.util.Random;
 
 import java.awt.Color;
 
@@ -24,7 +23,6 @@ public class Berry implements Actor, DynamicDisplayInformationProvider, Entity {
      * The energy value of the berries is set to 50.
      */
     public Berry() {
-        Random r = new Random();
         this.hasBerries = true;
         this.stepsSinceEaten = 0;
         this.regrowTime = 5;
