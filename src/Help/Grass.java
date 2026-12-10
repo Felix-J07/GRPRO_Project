@@ -18,7 +18,7 @@ public class Grass implements NonBlocking, Actor, Entity {
     @Override 
     public void act(World world) {
         Random random = new Random();
-        if(random.nextInt(50) > 45 && world.isDay()) {
+        if(random.nextInt(50) > 40 && world.isDay()) {
             spread(world);
         } else if(random.nextInt(50) > 46 && world.isNight()) { // Two different Randoms. There is hereby a slightly higher chance to spread than to delete. Grass spreads during the day and dies at night.
             removeGrass(world);
