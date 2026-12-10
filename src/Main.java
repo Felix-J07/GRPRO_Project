@@ -15,7 +15,7 @@ import Help.WolfDen;
 public class Main {
 
     public static void main(String[] args) {
-        Input input = new Input();
+        Input input = new Input("tf2-1.txt");
         try {
             input.readFromFile();
         } catch (FileNotFoundException e) {

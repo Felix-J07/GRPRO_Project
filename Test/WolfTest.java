@@ -196,4 +196,32 @@ public class WolfTest {
         assertTrue(world.contains(wolfie));
     }
 
+    @Test
+    public void alphaWolfHuntsRabbit() {
+        Wolf alpha = pack.getAlphaWolfFromPack();
+        world.setDay();
+
+        Location alphaLocation = world.getLocation(alpha);
+        int rabbitX = alphaLocation.getX() + 2;
+        if (rabbitX >= world.getSize()) rabbitX = alphaLocation.getX() - 2;
+        Location rabbitLocation = new Location(rabbitX, alphaLocation.getY());
+        world.move(rabbit, rabbitLocation);
+
+        int distanceBefore = Helpers.getDistance(alphaLocation, rabbitLocation);
+
+        alpha.act(world);
+
+        int distanceAfterStep = Helpers.getDistance(world.getLocation(alpha), rabbitLocation);
+        assertTrue(world.contains(rabbit));
+        assertTrue(distanceAfterStep < distanceBefore);
+        assertEquals(1, distanceAfterStep);
+
+        int energyBeforeKill = alpha.getEnergy();
+        alpha.act(world);
+
+        assertFalse(world.contains(rabbit));
+        assertTrue(world.contains(alpha));
+        assertTrue(alpha.getEnergy() > energyBeforeKill);
+    }
+
 }
