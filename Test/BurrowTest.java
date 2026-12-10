@@ -5,13 +5,10 @@ import Help.Rabbit;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.FileNotFoundException;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 import itumulator.world.Location;
 import itumulator.world.World;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 //assertTrue kontrollerer om en condition er true

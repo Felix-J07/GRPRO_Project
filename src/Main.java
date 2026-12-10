@@ -2,7 +2,6 @@ import java.awt.Color;
 
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
-import itumulator.world.Location;
 import itumulator.world.World;
 
 import java.io.FileNotFoundException;
@@ -15,7 +14,7 @@ import Help.WolfDen;
 public class Main {
 
     public static void main(String[] args) {
-        Input input = new Input();
+        Input input = new Input("t3-1a.txt");
         try {
             input.readFromFile();
         } catch (FileNotFoundException e) {

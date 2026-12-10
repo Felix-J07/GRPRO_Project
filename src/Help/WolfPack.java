@@ -1,7 +1,6 @@
 package Help;
 
 import java.util.*;
-import itumulator.world.Location;
 
 /**
  * The WolfPack class represents a pack of wolves in the simulation.

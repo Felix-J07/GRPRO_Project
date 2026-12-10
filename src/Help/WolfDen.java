@@ -1,11 +1,7 @@
 package Help;
 
-import java.awt.Color;
 import java.util.*;
 import itumulator.world.*;
-import itumulator.executable.DisplayInformation;
-import itumulator.executable.DynamicDisplayInformationProvider;
-
 /**
  * The WolfDen class represents a den for wolves in the simulation.
  * It implements the NonBlocking interface.
